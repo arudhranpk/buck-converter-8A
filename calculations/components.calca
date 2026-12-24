@@ -1,0 +1,117 @@
+﻿OUTPUT INDUCTOR
+
+Vinmax = 17
+Vout = 6
+Iout = 8
+kind = 0.1
+Lout = 4.7*1e-6
+
+"(PRECAUTION)"
+fsw = ((Vinmax - Vout)*Vout)/(Iout*kind*Vinmax*Lout)
+fsw => 1,032,540.6758
+Ton_min = (1/fsw)*(Vout/Vinmax) => 3.4182e-7
+
+"fsw <= (1/Ton_min)*(Vout/Vinmax) to avoid 1) change in switching frequency"
+"2) skip pulses 3) unregulated output" 
+"(PRECAUTION)"
+
+Iripple = ((Vinmax - Vout)*Vout)/(Lout*Vinmax*fsw)
+Iripple => 0.8
+"I ripple is actually following the Iripple/Iout = kind"
+"kind is the ratio of Iripple and Iout which determines the Iripple based on the Iout"
+
+1/12 => 0.0833
+Ilrms = (Iout^2+0.08333*(Iripple)^2)^0.5 => 8.0033
+
+Ilpeak = Iout + Iripple*0.5 => 8.4
+
+critical Output Current (PRECAUTION)
+
+Iout_critical = Iripple*0.5 => 0.4
+
+-----------------------------------------------------------------------------------------
+
+OUTPUT CAPACITOR
+
+DelIout = Iout/2 => 4
+change = 2%
+DelVout = Vout*change => 0.12
+
+Cout = 2*DelIout/(fsw*DelVout) => 6.4566e-5
+
+Voutrip = 12/1000
+Resr = Voutrip/Iripple
+"Resr < Vout_ripple/Iout_ripple"
+Resr => 0.015
+
+Cout2 = Iripple*(8*fsw*Voutrip)^-1 => 8.0707e-6
+
+capacitor ripple current Ico_ripple
+(12)^-0.5 => 0.2887
+Ico_ripple = Iripple*0.2887 => 0.231
+
+-------------------------------------------------------------------------------------------
+
+INPUT CAPACITOR
+
+Vin_min = 4.7
+Icin_ripple = (Iout/Vin_min)(Vout(Vin_min - Vout))^0.5 => 1.3047
+
+Cin = 100e-6
+Del_Vin = (Iout*0.25)/(Cin*fsw) => 0.0194
+
+C_bootstrap = 0.1microfarad
+
+-------------------------------------------------------------------------------------------
+
+feedback resistor
+R1 & R2 or R7 & R8
+
+Vref = 0.6
+k = (Vout - Vref)/Vref
+
+R1/R2 = k => 9
+R7/R8 = k => 9
+
+--------------------------------------------------------------------------------------------
+
+Slow start Capacitor
+
+Css = 100
+Iss = 2.3
+tss = (Css*Vref)/Iss => 26.087
+
+tss is in ms 
+
+--------------------------------------------------------------------------------------------
+
+Adjustable Switching frequency and Synchronisation
+
+"Rrt is adjustable from maximum 240k ohms to minimum of 29k ohms To give a fsw of 200 khz to 1600khz"
+
+Rrt = 48000*(fsw/1000)^(-0.997) - 2 => 45.4653
+
+Rrt in kohms
+
+-------------------------------------------------------------------------------------------
+
+compensation components
+
+fc = fsw*10%
+R4 = (6.2918*Vout*Cout*fc)/(1300e-6*21*Vref) => 15,364.591
+
+Rl = 0.75
+
+
+C4 = (Rl*Cout)/R4 => 3.1517e-9
+
+C6 = (Resr*Cout)/R4 => 6.3034e-11
+
+------------------------------------------------------------------------------------------
+
+"thermal deration value"
+
+
+
+--------------------------------------------------------------------------------------------
+

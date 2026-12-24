@@ -1,0 +1,202 @@
+﻿OUTPUT INDUCTOR
+
+Vinmax = 17
+Vout = 6
+Iout = 8
+kind = 0.1
+Lout = 4.7*1e-6
+
+"(PRECAUTION)"
+fsw = ((Vinmax - Vout)*Vout)/(Iout*kind*Vinmax*Lout)
+fsw => 1,032,540.6758
+Ton_min = (1/fsw)*(Vout/Vinmax) => 3.4182e-7
+
+"fsw <= (1/Ton_min)*(Vout/Vinmax) to avoid 1) change in switching frequency"
+"2) skip pulses 3) unregulated output" 
+"(PRECAUTION)"
+
+Iripple = ((Vinmax - Vout)*Vout)/(Lout*Vinmax*fsw)
+Iripple => 0.8
+"I ripple is actually following the Iripple/Iout = kind"
+"kind is the ratio of Iripple and Iout which determines the Iripple based on the Iout"
+
+1/12 => 0.0833
+Ilrms = (Iout^2+0.08333*(Iripple)^2)^0.5 => 8.0033
+
+Ilpeak = Iout + Iripple*0.5 => 8.4
+
+critical Output Current (PRECAUTION)
+
+Iout_critical = Iripple*0.5 => 0.4
+
+-----------------------------------------------------------------------------------------
+
+OUTPUT CAPACITOR
+
+DelIout = Iout/2 => 4
+change = 2%
+DelVout = Vout*change => 0.12
+
+Cout = 2*DelIout/(fsw*DelVout) => 6.4566e-5
+
+Voutrip = 12/1000
+Resr = Voutrip/Iripple
+"Resr < Vout_ripple/Iout_ripple"
+Resr => 0.015
+
+Cout2 = Iripple*(8*fsw*Voutrip)^-1 => 8.0707e-6
+
+capacitor ripple current Ico_ripple
+(12)^-0.5 => 0.2887
+Ico_ripple = Iripple*0.2887 => 0.231
+
+-------------------------------------------------------------------------------------------
+
+INPUT CAPACITOR
+
+Vin_min = 4.7
+Icin_ripple = (Iout/Vin_min)(Vout(Vin_min - Vout))^0.5 => 1.3047
+
+Cin = 100e-6
+Del_Vin = (Iout*0.25)/(Cin*fsw) => 0.0194
+
+C_bootstrap = 0.1microfarad
+
+-------------------------------------------------------------------------------------------
+
+feedback resistor
+R1 & R2 or R7 & R8
+
+Vref = 0.6
+k = (Vout - Vref)/Vref
+
+R1/R2 = k => 9
+R7/R8 = k => 9
+
+--------------------------------------------------------------------------------------------
+
+Slow start Capacitor
+
+Css = 100
+Iss = 2.3
+tss = (Css*Vref)/Iss => 26.087
+
+tss is in ms 
+
+--------------------------------------------------------------------------------------------
+
+Adjustable Switching frequency and Synchronisation
+
+"Rrt is adjustable from maximum 240k ohms to minimum of 29k ohms To give a fsw of 200 khz to 1600khz"
+
+Rrt = 48000*(fsw/1000)^(-0.997) - 2 => 45.4653
+
+Rrt in kohms
+
+-------------------------------------------------------------------------------------------
+
+compensation components
+
+fc = fsw*10% => 103,254.0676
+R4 = (6.2918*Vout*Cout*fc)/(1300e-6*21*Vref) => 15,364.591
+
+Rload = 0.75
+
+
+C4 = (Rload*Cout)/R4 => 3.1517e-9
+
+C6 = (Resr*Cout)/R4 => 6.3034e-11
+
+"R4 in series with C4 and C6 is parallel to R4 and C4"
+
+R8 = 9.09*1000
+C11 = (2*pi*R8*fc)^-1 => 1.6957e-10
+
+"R8 and C11 are in parallel"
+
+------------------------------------------------------------------------------------------
+
+"thermal deration value"
+
+--------------------------------------------------------------------------------------------
+
+"General equation for the loop gain of a closed loop control system"
+
+" T(s) = R(s)/C(s) = G(s)*H(s)/(1+G(s)*H(s)) "
+
+L(s) = M(s)*F(s)*C(s)
+
+"Modulator Transfer Function"
+
+Vin = 17
+Vramp = 1
+M(s) = Vin/Vramp => 17
+
+"Output filter Transfer Function"
+
+F(s) = (1+ (Rc*C)*s)/(a1*s^2 + a2*s+ a3 + 1)
+
+a1 = (1+(Rc/R))*L*C
+a2 = ((L/R) + C*(Rc+Rl)+ (C*Rc*Rl)/R )
+a3 = (Rl/R)
+
+R = Rload
+C = Cout
+Rc = 5e-3
+L = Lout
+Rl = 15e-3
+
+F(s) => (3.2283e-7 s + 1)/(3.0548e-10 s^2 + 7.5644e-6 s + 1.02)
+
+"Compensator Transfer function, Type 3 Compensator"
+
+
+
+
+
+PM = 55
+L_ANG = PM - 180 => -125
+
+M_ANG = 0
+F_ANG = -120.26
+
+M_ANG + F_ANG + C_ANG = -125
+
+C_ANG => -4.74
+
+180 + -4.74 => 175.26
+
+PHIcomp = 175.26
+
+F(s) => (3.2283e-7 s + 1)/(3.0548e-10 s^2 + 7.5644e-6 s + 1.02)
+
+s = 2*pi*fc => 648,764.4404
+
+F(s) => 0.009
+
+C_expect(s) = (F(s)*M(s))^-1 => 6.5418
+
+--------
+
+(tan(pi/4))^2 => 1
+
+Theta = PHIcomp + 90
+
+k = (tan(Theta*0.25))^2 => 0.1264
+
+---------
+
+R1 = 90.9*1000
+
+R2 = C_expect(s)*R1*sqrt(k) => 211,391.2793
+
+C1 = (s*R2*sqrt(k))^-1 => 2.0512e-11
+
+C2 = sqrt(k)*(s*R2)^-1 => 2.5921e-12
+
+C3 = sqrt(k)*(s*R1)^-1 => 6.028e-12
+
+R3 = (sqrt(k)*C3*s)^-1 => 719,312.1708
+
+R4 = Vref/(Vout - Vref)*R1 => 10,100
+
